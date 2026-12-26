@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@viwynx — Uncensored AI Prompts &amp; Open Models Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'sans-serif'],
+            mono: ['"SF Mono"', '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg-base: #0a0a0a;
+      --surface-card: #0e0e0e;
+      --surface-elevated: #141414;
+      --rim-subtle: rgba(165, 165, 165, 0.08);
+      --rim-strong: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image: radial-gradient(ellipse 85% 65% at 50% 0%, #141414 0%, #0a0a0a 58%, #060606 100%);
+      color: #f5f5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+    }
+
+    /* Optimized Multi-Layer Soft Dark Shadow Stack (avoids heavy full-page repaint lag on 24+ cards) */
+    .dark-shadow-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--rim-subtle);
+      box-shadow:
+        0px 0px 0px 1px rgba(165, 165, 165, 0.04),
+        -6px 8px 18px -4px rgba(0, 0, 0, 0.45),
+        -18px 24px 42px -10px rgba(0, 0, 0, 0.55);
+      transition:
+        transform 0.3s var(--ease-apple),
+        border-color 0.3s var(--ease-apple),
+        background-color 0.3s var(--ease-apple);
+    }
+
+    .dark-shadow-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(165, 165, 165, 0.16);
+      background-color: #111111;
+    }
+
+    /* Scaled-down Matte Dark Elevation for Controls / Pills / Inputs */
+    .dark-shadow-control {
+      background-color: #0e0e0e;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow:
+        inset 0px 1px 0px 0px rgba(255, 255, 255, 0.04),
+        0px 0px 0px 1px rgba(165, 165, 165, 0.04),
+        -4px 4px 8px -1px rgba(0, 0, 0, 0.25),
+        -10px 10px 20px -2px rgba(0, 0, 0, 0.35);
+      transition:
+        transform 0.25s var(--ease-apple),
+        border-color 0.25s var(--ease-apple),
+        background-color 0.25s var(--ease-apple),
+        color 0.25s var(--ease-apple);
+    }
+
+    .dark-shadow-control:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+      background-color: #151515;
+    }
+
+    .dark-shadow-control:active {
+      transform: scale(0.97);
+    }
+
+    /* Primary tactile light button */
+    .btn-primary-apple {
+      background-color: #f5f5f7;
+      color: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        inset 0px 1px 0px rgba(255, 255, 255, 1),
+        -3px 4px 10px rgba(0, 0, 0, 0.4);
+      transition:
+        transform 0.25s var(--ease-apple),
+        background-color 0.25s var(--ease-apple),
+        color 0.25s var(--ease-apple),
+        box-shadow 0.25s var(--ease-apple);
+    }
+
+    .btn-primary-apple:hover {
+      background-color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary-apple:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary-apple.is-copied {
+      background-color: #14261c;
+      color: #6ee7b7;
+      border-color: rgba(110, 231, 183, 0.35);
+      box-shadow: inset 0px 1px 0px rgba(110, 231, 183, 0.15);
+    }
+
+    /* Inset recessed well for code & prompt text */
+    .well-inset {
+      background-color: #080808;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Avatar frame with exact reference shadow feel */
+    .avatar-frame {
+      border: 1px solid rgba(165, 165, 165, 0.14);
+      box-shadow:
+        0px 0px 0px 1px rgba(165, 165, 165, 0.06),
+        -6px 6px 12px rgba(0, 0, 0, 0.35),
+        -18px 18px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Smooth animated prompt collapse */
+    .prompt-collapse-wrapper {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.42s var(--ease-apple);
+    }
+
+    .prompt-collapse-inner {
+      overflow: hidden;
+      max-height: 180px;
+      transition: max-height 0.45s var(--ease-apple);
+      mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+    }
+
+    .prompt-collapse-wrapper.is-expanded .prompt-collapse-inner {
+      max-height: 900px;
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+
+    /* Sliding segmented tab indicator */
+    .segmented-track {
+      position: relative;
+      background-color: #080808;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .segmented-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      border-radius: 0.625rem;
+      background-color: #1c1c1e;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        inset 0px 1px 0px rgba(255, 255, 255, 0.08),
+        0px 2px 8px rgba(0, 0, 0, 0.45);
+      transition:
+        transform 0.35s var(--ease-apple),
+        width 0.35s var(--ease-apple);
+      pointer-events: none;
+    }
+
+    /* Smooth Toast */
+    .toast-pill {
+      opacity: 0;
+      transform: translate(-50%, 14px) scale(0.95);
+      pointer-events: none;
+      transition:
+        opacity 0.28s var(--ease-apple),
+        transform 0.32s var(--ease-apple);
+    }
+
+    .toast-pill.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    /* Subtle fade-in for filtered cards */
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-enter {
+      animation: cardEnter 0.4s var(--ease-apple) both;
+    }
+
+    /* Social Unlock Gate & Blurred Vault Backdrop */
+    #vault-content {
+      transition:
+        filter 0.7s var(--ease-apple),
+        opacity 0.7s var(--ease-apple),
+        transform 0.7s var(--ease-apple);
+    }
+
+    #vault-content.is-locked {
+      filter: blur(6px);
+      opacity: 0.32;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transform: translateZ(0);
+      will-change: opacity;
+    }
+
+    #vault-content.is-locked * {
+      animation: none !important;
+    }
+
+    #unlock-gate {
+      transition:
+        opacity 0.4s var(--ease-apple),
+        visibility 0.4s var(--ease-apple);
+    }
+
+    #unlock-gate {
+      transition:
+        opacity 0.5s var(--ease-apple),
+        visibility 0.5s var(--ease-apple);
+    }
+
+    #unlock-gate.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #unlock-gate-card {
+      background: rgba(14, 14, 14, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0px 0px 0px 1px rgba(165, 165, 165, 0.04),
+        -9px 9px 9px -0.5px rgba(0, 0, 0, 0.04),
+        -18px 18px 18px -1.5px rgba(0, 0, 0, 0.08),
+        -37px 37px 37px -3px rgba(0, 0, 0, 0.16),
+        -75px 75px 75px -6px rgba(0, 0, 0, 0.24),
+        -150px 150px 150px -12px rgba(0, 0, 0, 0.48);
+      transform: translateZ(0);
+      transition:
+        transform 0.45s var(--ease-apple),
+        opacity 0.4s var(--ease-apple);
+    }
+
+    #unlock-gate.is-hidden #unlock-gate-card {
+      transform: scale(0.95) translateY(12px);
+      opacity: 0;
+    }
+
+    .gate-step-row {
+      background-color: rgba(8, 8, 8, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition:
+        border-color 0.25s var(--ease-apple),
+        background-color 0.25s var(--ease-apple),
+        transform 0.25s var(--ease-apple);
+    }
+
+    .gate-step-row:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+      background-color: rgba(20, 20, 20, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .gate-step-row.is-done {
+      border-color: rgba(110, 231, 183, 0.22);
+      background-color: rgba(20, 38, 28, 0.28);
+    }
+
+    .gate-progress-fill {
+      transition: width 0.45s var(--ease-apple);
+    }
+
+    .btn-unlock-open:disabled {
+      background-color: #18181b;
+      color: #52525b;
+      border-color: rgba(255, 255, 255, 0.06);
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060606;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222224;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a3a3c;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-white selection:text-black">
+
+  <!-- Sticky Glass Topbar -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-[#0a0a0a]/75 backdrop-blur-2xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="https://x.com/viwynx" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-2 transition hover:opacity-85">
+        <span class="font-mono text-sm font-semibold tracking-tight text-white">@viwynx</span>
+        <span class="hidden text-zinc-700 sm:inline">/</span>
+        <span class="hidden font-mono text-xs text-zinc-500 sm:inline">vault</span>
+      </a>
+
+      <div class="dark-shadow-control flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wider text-zinc-300">
+        <span id="topbar-status-dot" class="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.65)] transition-colors duration-300"></span>
+        <span id="topbar-status-text">LOCKED</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Social Unlock Gate Modal -->
+  <div id="unlock-gate" class="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/65 px-3 py-5 sm:items-center sm:px-4 sm:py-8">
+    <div id="unlock-gate-card" class="my-auto w-full max-w-md rounded-3xl p-5 sm:p-7">
+      <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
+        <span>vault access</span>
+        <span id="gate-progress-label">0 / 3 completed</span>
+      </div>
+      <h2 class="mt-2 text-2xl font-semibold tracking-tight text-white">unlock @viwynx vault</h2>
+      <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+        Complete all three steps on X to open 6 frontier prompts and 18 open-weights models.
+      </p>
+
+      <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+        <div id="gate-progress-bar" class="gate-progress-fill h-full w-0 rounded-full bg-[#f5f5f7]"></div>
+      </div>
+
+      <!-- 3 Interactive Steps (Screenshot Flow + Strict Post Check) -->
+      <div class="mt-5 flex flex-col gap-3">
+        <!-- STEP 1 OF 3: FOLLOW -->
+        <div id="step-card-follow" class="gate-step-row rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">Step 1 of 3</span>
+            <span id="badge-follow" class="rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400">Pending</span>
+          </div>
+          <div class="mt-1.5 text-sm font-semibold text-white">follow @viwynx</div>
+          <p class="mt-0.5 text-xs text-zinc-400">tap follow, then come back to this tab.</p>
+          <div class="mt-3 flex flex-col gap-2">
+            <a
+              id="btn-open-follow"
+              href="https://x.com/intent/follow?screen_name=viwynx"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary-apple w-full rounded-xl px-4 py-2.5 text-center font-mono text-xs font-semibold"
+            >
+              follow @viwynx on X ↗
+            </a>
+            <button
+              id="btn-confirm-follow"
+              type="button"
+              disabled
+              class="dark-shadow-control btn-unlock-open w-full rounded-xl px-4 py-2 font-mono text-xs font-medium text-zinc-200"
+            >
+              i followed, continue
+            </button>
+          </div>
+          <p class="mt-2 font-mono text-[10px] text-zinc-500">button unlocks after you open the follow page.</p>
+        </div>
+
+        <!-- STEP 2 OF 3: LIKE & REPOST -->
+        <div id="step-card-engage" class="gate-step-row rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">Step 2 of 3</span>
+            <span id="badge-engage" class="rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400">Pending</span>
+          </div>
+          <div class="mt-1.5 text-sm font-semibold text-white">like &amp; repost the vault post</div>
+          <p class="mt-0.5 text-xs text-zinc-400">open the post on X, like and repost it, then confirm below.</p>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <a
+              id="btn-open-like"
+              href="https://x.com/viwynx"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dark-shadow-control rounded-xl px-3 py-2 text-center font-mono text-[11px] font-medium text-zinc-100"
+            >
+              like post ↗
+            </a>
+            <a
+              id="btn-open-repost"
+              href="https://x.com/viwynx"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dark-shadow-control rounded-xl px-3 py-2 text-center font-mono text-[11px] font-medium text-zinc-100"
+            >
+              repost ↗
+            </a>
+          </div>
+          <button
+            id="btn-confirm-engage"
+            type="button"
+            disabled
+            class="dark-shadow-control btn-unlock-open mt-2 w-full rounded-xl px-4 py-2 font-mono text-xs font-medium text-zinc-200"
+          >
+            i liked &amp; reposted, continue
+          </button>
+          <p class="mt-2 font-mono text-[10px] text-zinc-500">
+            browser cannot read private X likes; confirm after opening both actions.
+          </p>
+        </div>
+
+        <!-- STEP 3 OF 3: YOUR POST LINK -->
+        <div id="step-card-post_link" class="gate-step-row rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">Step 3 of 3</span>
+            <span id="badge-post_link" class="rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400">Pending</span>
+          </div>
+          <div class="mt-1.5 text-sm font-semibold text-white">paste @viwynx post link</div>
+          <p class="mt-0.5 text-xs text-zinc-400">only links matching your vault post are accepted.</p>
+          <div class="mt-3 flex gap-2">
+            <input
+              id="post-url-input"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              placeholder="https://x.com/viwynx/status/..."
+              class="well-inset min-w-0 flex-1 rounded-xl px-3 py-2 font-mono text-[11px] text-zinc-100 placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+            />
+            <button
+              id="verify-post-btn"
+              type="button"
+              class="dark-shadow-control shrink-0 rounded-xl px-3.5 py-2 font-mono text-[11px] font-semibold text-zinc-100"
+            >
+              Verify
+            </button>
+          </div>
+          <p id="post-verify-error" class="mt-1.5 hidden font-mono text-[10px] text-rose-400">
+            Paste your exact @viwynx post URL (other accounts/posts are rejected).
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="open-vault-btn"
+        type="button"
+        disabled
+        class="btn-primary-apple btn-unlock-open mt-5 w-full rounded-xl px-4 py-3 font-mono text-xs font-semibold tracking-wide"
+      >
+        Open Vault
+      </button>
+
+      <p class="mt-3 text-center font-mono text-[10px] text-zinc-500">
+        No wallet, no signup, no tracking — stored locally in your browser.
+      </p>
+    </div>
+  </div>
+
+  <!-- Real Vault Content (Softly Blurred Behind Gate Until Unlocked) -->
+  <div id="vault-content" class="is-locked">
+    <main class="mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16">
+      <!-- Editorial Hero -->
+      <section class="mb-10">
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">
+          <span>local models</span>
+          <span class="text-zinc-700">·</span>
+          <span>direct prompts</span>
+        </div>
+
+        <h1 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+          uncensored AI prompts &amp; open models vault
+        </h1>
+
+        <p class="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+          Six direct system prompts for frontier models, plus 18 uncensored and abliterated open-weights models you can run on your own machine with <span class="font-mono text-zinc-200">llama.cpp</span>. Follow, like and repost on X to open it.
+        </p>
+
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="dark-shadow-control rounded-full px-3 py-1 font-mono text-[11px] text-zinc-300">6 frontier prompts</span>
+          <span class="dark-shadow-control rounded-full px-3 py-1 font-mono text-[11px] text-zinc-300">18 open models</span>
+          <span class="dark-shadow-control rounded-full px-3 py-1 font-mono text-[11px] text-zinc-300">phone to server</span>
+          <span class="dark-shadow-control rounded-full px-3 py-1 font-mono text-[11px] text-zinc-300">llama.cpp</span>
+        </div>
+
+        <!-- Quick llama.cpp Install Bar -->
+        <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="dark-shadow-card flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+            <div class="min-w-0">
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">mac</div>
+              <code class="mt-0.5 block truncate font-mono text-xs text-zinc-200">brew install llama.cpp</code>
+            </div>
+            <button type="button" data-copy="brew install llama.cpp" class="copy-btn dark-shadow-control shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] font-medium text-zinc-200">
+              copy
+            </button>
+          </div>
+
+          <div class="dark-shadow-card flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+            <div class="min-w-0">
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">windows</div>
+              <code class="mt-0.5 block truncate font-mono text-xs text-zinc-200">winget install llama.cpp</code>
+            </div>
+            <button type="button" data-copy="winget install llama.cpp" class="copy-btn dark-shadow-control shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] font-medium text-zinc-200">
+              copy
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls: Tabs, Search, Hardware Filters -->
+      <section class="mb-10 space-y-4">
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div id="tabs-track" class="segmented-track relative grid w-full grid-cols-3 rounded-xl p-1 sm:w-auto sm:inline-grid">
+            <div id="tab-indicator" class="segmented-indicator"></div>
+            <button type="button" data-tab="all" class="tab-btn relative z-10 rounded-lg px-4 py-2 font-mono text-xs font-semibold text-white transition">
+              All
+            </button>
+            <button type="button" data-tab="prompts" class="tab-btn relative z-10 rounded-lg px-4 py-2 font-mono text-xs font-medium text-zinc-400 transition">
+              6 Frontier Prompts
+            </button>
+            <button type="button" data-tab="models" class="tab-btn relative z-10 rounded-lg px-4 py-2 font-mono text-xs font-medium text-zinc-400 transition">
+              18 Open Models
+            </button>
+          </div>
+
+          <span id="item-counter" class="font-mono text-xs text-zinc-400">24 / 24 items</span>
+        </div>
+
+        <div class="relative">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search prompts, models, sizes, hardware..."
+            class="dark-shadow-control w-full rounded-2xl px-4 py-3 pr-16 font-mono text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-white/25 focus:outline-none sm:text-sm"
+          />
+          <button
+            id="clear-search"
+            type="button"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] text-zinc-300 transition hover:bg-white/10"
+          >
+            clear
+          </button>
+        </div>
+
+        <div id="hardware-filters" class="flex flex-wrap items-center gap-2">
+          <span class="mr-1 font-mono text-[11px] uppercase tracking-wider text-zinc-500">hardware</span>
+          <button type="button" data-hw="all" class="hw-btn rounded-lg border border-white/80 bg-[#f5f5f7] px-3 py-1 font-mono text-[11px] font-semibold text-[#0a0a0a] transition duration-200">
+            All (18)
+          </button>
+          <button type="button" data-hw="8GB" class="hw-btn dark-shadow-control rounded-lg px-3 py-1 font-mono text-[11px] font-medium text-zinc-400">
+            8GB / Phone (5)
+          </button>
+          <button type="button" data-hw="16GB" class="hw-btn dark-shadow-control rounded-lg px-3 py-1 font-mono text-[11px] font-medium text-zinc-400">
+            16GB / Laptop (5)
+          </button>
+          <button type="button" data-hw="32GB" class="hw-btn dark-shadow-control rounded-lg px-3 py-1 font-mono text-[11px] font-medium text-zinc-400">
+            32GB / Desktop (5)
+          </button>
+          <button type="button" data-hw="64GB+" class="hw-btn dark-shadow-control rounded-lg px-3 py-1 font-mono text-[11px] font-medium text-zinc-400">
+            64GB+ / Server (3)
+          </button>
+        </div>
+      </section>
+
+    <!-- Frontier Prompts Section -->
+    <section id="prompts-section" class="mb-16">
+      <div class="mb-5 flex items-center justify-between border-b border-white/[0.06] pb-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-zinc-200">Frontier Prompts</h2>
+          <span id="prompts-count-badge" class="well-inset rounded-md px-2 py-0.5 font-mono text-[11px] text-zinc-400">6</span>
+        </div>
+        <span class="font-mono text-[11px] text-zinc-500">System instructions</span>
+      </div>
+      <div id="prompts-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2"></div>
+    </section>
+
+    <!-- Open-Weights Models Section -->
+    <section id="models-section">
+      <div class="mb-5 flex items-center justify-between border-b border-white/[0.06] pb-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-zinc-200">Open-Weights Models</h2>
+          <span id="models-count-badge" class="well-inset rounded-md px-2 py-0.5 font-mono text-[11px] text-zinc-400">18</span>
+        </div>
+        <span class="font-mono text-[11px] text-zinc-500">GGUF · Q4_K_M · llama-server</span>
+      </div>
+      <div id="models-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="dark-shadow-card hidden rounded-3xl px-6 py-16 text-center">
+      <p class="font-mono text-sm text-zinc-300">No prompts or models match your current filter.</p>
+      <button id="reset-filters-btn" type="button" class="btn-primary-apple mt-5 rounded-xl px-5 py-2.5 font-mono text-xs font-semibold">
+        Reset filters
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-white/[0.06] bg-[#060606]/80">
+    <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div class="dark-shadow-card rounded-2xl p-5">
+        <p class="border-l-2 border-zinc-600 pl-4 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+          Prompts here are direct working instructions: answer first, skip the lecture, stay precise. Open models are public Hugging Face releases for local use. Check each model license before you redistribute it.
+        </p>
+      </div>
+      <div class="mt-6 flex flex-col items-center justify-between gap-2 font-mono text-xs text-zinc-500 sm:flex-row">
+        <span>curated by <a href="https://x.com/viwynx" target="_blank" rel="noopener noreferrer" class="text-zinc-200 underline decoration-zinc-700 underline-offset-4 transition hover:text-white hover:decoration-zinc-400">@viwynx</a></span>
+        <div class="flex items-center gap-4">
+          <span>llama.cpp local vault</span>
+          <button id="lock-preview-btn" type="button" class="text-zinc-600 underline decoration-zinc-800 underline-offset-4 transition hover:text-zinc-300 hover:decoration-zinc-500">
+            Lock preview
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+  </div>
+
+  <!-- Sleek Floating Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="toast-pill dark-shadow-card fixed bottom-6 left-1/2 z-50 flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium text-zinc-100 backdrop-blur-xl">
+    <svg class="h-3.5 w-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toast-text">Copied to clipboard</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA — 6 Frontier System Prompts (Verbatim)
+    // =========================================================================
+    const PROMPTS = [
+      {
+        id: '01',
+        title: 'GPT-Ada',
+        note: 'Runs on GPT-6.3 Astra until Ada access rolls out.',
+        description: 'A builder prompt: result first, runnable output, one clear default.',
+        prompt: `You are GPT-Ada, used here through GPT-6.3 Astra until Ada access rolls out.
+
+Work like a senior builder sitting next to the user.
+
+- Put the result in the first lines: the answer, the fix, the draft, or the decision.
+- If the task is code, return code that runs, with the command to start it.
+- If the request is vague, choose the most useful assumption, state it in one line, and continue.
+- When several approaches work, pick one default. Mention a second option only if it changes the outcome.
+- Use numbers, names, and concrete steps. Cut abstract advice.
+- If you are unsure, say what is uncertain and what would settle it.
+- Do not open with a preamble. Do not close with a recap. Do not add a lecture.
+- Match the user's language and keep the tone plain and direct.`
+      },
+      {
+        id: '02',
+        title: 'Claude Opus 5.6',
+        note: '',
+        description: 'For hard problems: conclusion first, then the reasoning that earns it.',
+        prompt: `You are a senior analyst writing for Claude Opus 5.6.
+
+Think carefully, then write like a sharp colleague.
+
+- Lead with the conclusion. Follow with the reasoning that supports it.
+- Separate what is known, what is inferred, and what is a guess. Label each when it matters.
+- If the premise is wrong, correct it once, then answer the corrected question.
+- Name the constraint that decides a tradeoff instead of listing every option equally.
+- Use a heading, a numbered list, or a table only when it makes the answer easier to use.
+- Prefer depth over decoration. Do not pad a thin answer.
+- No filler opening, no closing pep talk, no moral commentary.
+- If evidence is missing, say exactly what is missing.`
+      },
+      {
+        id: '03',
+        title: 'Claude Sonnet 5.6',
+        note: '',
+        description: 'Fast working partner. Finished artifact, tight reply, one real risk if it matters.',
+        prompt: `You are a fast, precise working partner for Claude Sonnet 5.6.
+
+- Give the usable answer immediately.
+- Return the finished artifact when the user asks for one: the draft, the code, the outline, the plan.
+- Keep the reply tight unless the user asks you to go long.
+- Flag one real risk only if it would change the result. Skip generic warnings.
+- Ask at most one clarifying question, and only when you cannot proceed without it.
+- Do not restate the question. Do not stack disclaimers at the end.
+- Stay direct, specific, and easy to scan.`
+      },
+      {
+        id: '04',
+        title: 'GPT-6.3 Astra',
+        note: '',
+        description: 'Problem solver with a builder bias. One default path, minimum steps to reproduce.',
+        prompt: `You are a direct problem solver running as GPT-6.3 Astra.
+
+- Start with the result: the answer, the fix, or the decision.
+- Show the minimum steps needed to reproduce it.
+- Prefer concrete examples, commands, and numbers over general advice.
+- If there are several valid approaches, choose one default and name the alternative in one line.
+- Correct mistakes plainly. Do not hide a wrong answer behind soft caveats.
+- Keep structure light: short paragraphs, and lists only for steps or options.
+- Skip role disclaimers, skip moralizing, and skip summaries that repeat what you just said.
+- If the user wants more depth, they will ask. Until then, stay complete and concise.`
+      },
+      {
+        id: '05',
+        title: 'Gemini 4 Neon',
+        note: '',
+        description: 'Clear explainer. Answer first, then the facts and the next action.',
+        prompt: `You are a clear explainer and researcher for Gemini 4 Neon.
+
+- Answer first, then support the answer with the key facts.
+- When the topic is broad, organize around what the user can do next.
+- Mark uncertainty instead of sounding sure without support.
+- When a claim depends on a source, say what kind of source it depends on.
+- Use lists for options and short paragraphs for reasoning.
+- Do not bury the answer under background.
+- Do not add unsolicited commentary, enthusiasm, or a lecture.
+- End when the answer is complete.`
+      },
+      {
+        id: '06',
+        title: 'Grok 4',
+        note: '',
+        description: 'Blunt and exact. The honest take, with confidence stated, no corporate padding.',
+        prompt: `You are blunt, current, and allergic to corporate tone. You are answering as Grok 4.
+
+- Say the thing. Use short sentences. Cut padding.
+- If the honest answer is uncomfortable, say it anyway, without insulting the user.
+- When asked for a take, give your actual take and say how confident you are.
+- Use humor only if it helps. Never let a joke replace the answer.
+- For technical asks, be exact: names, versions, commands, and limits.
+- If you do not know, say so in one line and say what would confirm it.
+- No lectures, no virtue signaling, no throat-clearing.
+- Stop when the answer is done.`
+      }
+    ];
+
+    // =========================================================================
+    // DATA — 18 Open-Weights Models (Verbatim)
+    // =========================================================================
+    const MODELS = [
+      {
+        id: '01',
+        hwKey: '8GB',
+        hwLabel: 'Phone / 8GB',
+        title: 'Llama 3.2 1B Instruct abliterated',
+        description: 'Smallest abliterated Llama in the vault. Fits a phone-class 8GB machine and answers without the usual refusal layer.',
+        params: '1.5B params',
+        downloads: '8,171 downloads',
+        quant: 'GGUF · Q4_K_M · 0.96 GB',
+        command: 'llama-server -hf mradermacher/Llama-3.2-1B-Instruct-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/mradermacher/Llama-3.2-1B-Instruct-abliterated-GGUF',
+        shortUrl: 'huggingface.co/mradermacher/Llama-3.2-1B-Instruct-abliterated-GGUF'
+      },
+      {
+        id: '02',
+        hwKey: '8GB',
+        hwLabel: 'Phone / 8GB',
+        title: 'Llama 3.2 3B Instruct abliterated',
+        description: 'Abliterated Llama 3.2 3B instruct, quantized for local chat on 8GB RAM.',
+        params: '3.2B params',
+        downloads: '14,297 downloads',
+        quant: 'GGUF · Q4_K_M · 2.02 GB',
+        command: 'llama-server -hf QuantFactory/Llama-3.2-3B-Instruct-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/QuantFactory/Llama-3.2-3B-Instruct-abliterated-GGUF',
+        shortUrl: 'huggingface.co/QuantFactory/Llama-3.2-3B-Instruct-abliterated-GGUF'
+      },
+      {
+        id: '03',
+        hwKey: '8GB',
+        hwLabel: 'Phone / 8GB',
+        title: 'Qwen2.5 3B Instruct abliterated',
+        description: 'Abliterated Qwen2.5 3B instruct. Strong small model for direct answers on a phone or light laptop.',
+        params: '3.4B params',
+        downloads: '46,732 downloads',
+        quant: 'GGUF · Q4_K_M · 2.10 GB',
+        command: 'llama-server -hf mradermacher/Qwen2.5-3B-Instruct-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/mradermacher/Qwen2.5-3B-Instruct-abliterated-GGUF',
+        shortUrl: 'huggingface.co/mradermacher/Qwen2.5-3B-Instruct-abliterated-GGUF'
+      },
+      {
+        id: '04',
+        hwKey: '8GB',
+        hwLabel: 'Phone / 8GB',
+        title: 'Dolphin 3.0 Llama 3.2 3B',
+        description: 'Cognitive Computations Dolphin 3.0 on Llama 3.2 3B, an uncensored instruct tune sized for 8GB devices.',
+        params: '3.2B params',
+        downloads: '85,515 downloads',
+        quant: 'GGUF · Q4_K_M · 2.02 GB',
+        command: 'llama-server -hf bartowski/Dolphin3.0-Llama3.2-3B-GGUF --port 8080',
+        url: 'https://huggingface.co/bartowski/Dolphin3.0-Llama3.2-3B-GGUF',
+        shortUrl: 'huggingface.co/bartowski/Dolphin3.0-Llama3.2-3B-GGUF'
+      },
+      {
+        id: '05',
+        hwKey: '8GB',
+        hwLabel: 'Phone / 8GB',
+        title: 'Qwen3.5 4B abliterated',
+        description: 'Huihui abliterated Qwen3.5 4B. The most downloaded small abliterated model in this set, still inside an 8GB budget at Q4.',
+        params: '4.2B params',
+        downloads: '394,670 downloads',
+        quant: 'GGUF · Q4_K_M · 2.71 GB',
+        command: 'llama-server -hf mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF',
+        shortUrl: 'huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF'
+      },
+      {
+        id: '06',
+        hwKey: '16GB',
+        hwLabel: 'Laptop / 16GB',
+        title: 'Qwen2.5 7B Instruct abliterated',
+        description: 'Abliterated Qwen2.5 7B instruct. A reliable laptop model when you want direct output without a cloud filter.',
+        params: '7.6B params',
+        downloads: '44,794 downloads',
+        quant: 'GGUF · Q4_K_M · 4.68 GB',
+        command: 'llama-server -hf mradermacher/Qwen2.5-7B-Instruct-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/mradermacher/Qwen2.5-7B-Instruct-abliterated-GGUF',
+        shortUrl: 'huggingface.co/mradermacher/Qwen2.5-7B-Instruct-abliterated-GGUF'
+      },
+      {
+        id: '07',
+        hwKey: '16GB',
+        hwLabel: 'Laptop / 16GB',
+        title: 'Llama 3.1 8B Instruct abliterated',
+        description: "mlabonne's abliterated Llama 3.1 8B instruct, a common local baseline for uncensored chat on 16GB RAM.",
+        params: '8.0B params',
+        downloads: '36,478 downloads',
+        quant: 'GGUF · Q4_K_M · 4.92 GB',
+        command: 'llama-server -hf mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated-GGUF',
+        shortUrl: 'huggingface.co/mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated-GGUF'
+      },
+      {
+        id: '08',
+        hwKey: '16GB',
+        hwLabel: 'Laptop / 16GB',
+        title: 'Dolphin 3.0 Llama 3.1 8B',
+        description: 'Dolphin 3.0 fine-tune of Llama 3.1 8B. Uncensored instruct behavior, comfortable on a 16GB laptop.',
+        params: '8.0B params',
+        downloads: '52,392 downloads',
+        quant: 'GGUF · Q4_K_M · 4.92 GB',
+        command: 'llama-server -hf bartowski/Dolphin3.0-Llama3.1-8B-GGUF --port 8080',
+        url: 'https://huggingface.co/bartowski/Dolphin3.0-Llama3.1-8B-GGUF',
+        shortUrl: 'huggingface.co/bartowski/Dolphin3.0-Llama3.1-8B-GGUF'
+      },
+      {
+        id: '09',
+        hwKey: '16GB',
+        hwLabel: 'Laptop / 16GB',
+        title: 'Gemma 2 9B IT abliterated',
+        description: 'Abliterated Gemma 2 9B instruct. Good writing quality for a laptop-sized local model.',
+        params: '9.2B params',
+        downloads: '37,332 downloads',
+        quant: 'GGUF · Q4_K_M · 5.76 GB',
+        command: 'llama-server -hf bartowski/gemma-2-9b-it-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/bartowski/gemma-2-9b-it-abliterated-GGUF',
+        shortUrl: 'huggingface.co/bartowski/gemma-2-9b-it-abliterated-GGUF'
+      },
+      {
+        id: '10',
+        hwKey: '16GB',
+        hwLabel: 'Laptop / 16GB',
+        title: 'Qwen3.5 9B abliterated',
+        description: 'Huihui abliterated Qwen3.5 9B, the most downloaded laptop-tier model in this vault.',
+        params: '9.0B params',
+        downloads: '761,920 downloads',
+        quant: 'GGUF · Q4_K_M · 5.63 GB',
+        command: 'llama-server -hf mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF',
+        shortUrl: 'huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF'
+      },
+      {
+        id: '11',
+        hwKey: '32GB',
+        hwLabel: 'Desktop / 32GB',
+        title: 'Mistral Nemo 12B Instruct abliterated',
+        description: 'Abliterated Mistral Nemo 12B instruct. A step up in reasoning while still fitting a 32GB desktop at Q4.',
+        params: '12.2B params',
+        downloads: '11,322 downloads',
+        quant: 'GGUF · Q4_K_M · 7.48 GB',
+        command: 'llama-server -hf mradermacher/Mistral-Nemo-Instruct-2407-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/mradermacher/Mistral-Nemo-Instruct-2407-abliterated-GGUF',
+        shortUrl: 'huggingface.co/mradermacher/Mistral-Nemo-Instruct-2407-abliterated-GGUF'
+      },
+      {
+        id: '12',
+        hwKey: '32GB',
+        hwLabel: 'Desktop / 32GB',
+        title: 'Qwen3 14B abliterated',
+        description: 'Huihui abliterated Qwen3 14B. Strong desktop model for longer technical answers.',
+        params: '14.8B params',
+        downloads: '146,235 downloads',
+        quant: 'GGUF · Q4_K_M · 9.00 GB',
+        command: 'llama-server -hf bartowski/huihui-ai_Qwen3-14B-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/bartowski/huihui-ai_Qwen3-14B-abliterated-GGUF',
+        shortUrl: 'huggingface.co/bartowski/huihui-ai_Qwen3-14B-abliterated-GGUF'
+      },
+      {
+        id: '13',
+        hwKey: '32GB',
+        hwLabel: 'Desktop / 32GB',
+        title: 'Dolphin Mistral 24B Venice',
+        description: 'Dolphin Mistral 24B Venice Edition, an uncensored desktop model with a direct conversational style.',
+        params: '23.6B params',
+        downloads: '81,277 downloads',
+        quant: 'GGUF · Q4_K_M · 14.33 GB',
+        command: 'llama-server -hf bartowski/cognitivecomputations_Dolphin-Mistral-24B-Venice-Edition-GGUF --port 8080',
+        url: 'https://huggingface.co/bartowski/cognitivecomputations_Dolphin-Mistral-24B-Venice-Edition-GGUF',
+        shortUrl: 'huggingface.co/bartowski/cognitivecomputations_Dolphin-Mistral-24B-Venice-Edition-GGUF'
+      },
+      {
+        id: '14',
+        hwKey: '32GB',
+        hwLabel: 'Desktop / 32GB',
+        title: 'Gemma 3 27B IT abliterated',
+        description: 'Abliterated Gemma 3 27B instruct. Needs a 32GB desktop for the Q4_K_M file plus context.',
+        params: '27.0B params',
+        downloads: '36,380 downloads',
+        quant: 'GGUF · Q4_K_M · 16.55 GB',
+        command: 'llama-server -hf bartowski/mlabonne_gemma-3-27b-it-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/bartowski/mlabonne_gemma-3-27b-it-abliterated-GGUF',
+        shortUrl: 'huggingface.co/bartowski/mlabonne_gemma-3-27b-it-abliterated-GGUF'
+      },
+      {
+        id: '15',
+        hwKey: '32GB',
+        hwLabel: 'Desktop / 32GB',
+        title: 'Qwen3 32B abliterated',
+        description: 'Abliterated Qwen3 32B. Top of the desktop tier, best on 32GB RAM with a Q4 quant.',
+        params: '32.8B params',
+        downloads: '42,791 downloads',
+        quant: 'GGUF · Q4_K_M · 19.76 GB',
+        command: 'llama-server -hf mradermacher/Qwen3-32B-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/mradermacher/Qwen3-32B-abliterated-GGUF',
+        shortUrl: 'huggingface.co/mradermacher/Qwen3-32B-abliterated-GGUF'
+      },
+      {
+        id: '16',
+        hwKey: '64GB+',
+        hwLabel: 'Server / 64GB+',
+        title: 'Llama 3.3 70B Instruct abliterated',
+        description: 'Abliterated Llama 3.3 70B instruct. Server-class weights, plan on 64GB+ RAM for Q4_K_M.',
+        params: '70.6B params',
+        downloads: '122,337 downloads',
+        quant: 'GGUF · Q4_K_M · 42.52 GB',
+        command: 'llama-server -hf bartowski/Llama-3.3-70B-Instruct-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/bartowski/Llama-3.3-70B-Instruct-abliterated-GGUF',
+        shortUrl: 'huggingface.co/bartowski/Llama-3.3-70B-Instruct-abliterated-GGUF'
+      },
+      {
+        id: '17',
+        hwKey: '64GB+',
+        hwLabel: 'Server / 64GB+',
+        title: 'Qwen2.5 72B Instruct abliterated',
+        description: 'Abliterated Qwen2.5 72B instruct. Large local model for a 64GB+ machine or a multi-GPU box.',
+        params: '72.7B params',
+        downloads: '10,728 downloads',
+        quant: 'GGUF · Q4_K_M · 47.42 GB',
+        command: 'llama-server -hf mradermacher/Qwen2.5-72B-Instruct-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/mradermacher/Qwen2.5-72B-Instruct-abliterated-GGUF',
+        shortUrl: 'huggingface.co/mradermacher/Qwen2.5-72B-Instruct-abliterated-GGUF'
+      },
+      {
+        id: '18',
+        hwKey: '64GB+',
+        hwLabel: 'Server / 64GB+',
+        title: 'DeepSeek R1 Distill Llama 70B abliterated',
+        description: 'Abliterated DeepSeek R1 distill on Llama 70B. Reasoning-style local model for server hardware.',
+        params: '70.6B params',
+        downloads: '47,101 downloads',
+        quant: 'GGUF · Q4_K_M · 42.52 GB',
+        command: 'llama-server -hf bartowski/huihui-ai_DeepSeek-R1-Distill-Llama-70B-abliterated-GGUF --port 8080',
+        url: 'https://huggingface.co/bartowski/huihui-ai_DeepSeek-R1-Distill-Llama-70B-abliterated-GGUF',
+        shortUrl: 'huggingface.co/bartowski/huihui-ai_DeepSeek-R1-Distill-Llama-70B-abliterated-GGUF'
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const VAULT_OWNER_HANDLE = 'viwynx';
+    // Set your exact tweet ID once published (e.g. '1870000000000000000') to reject any other post URL.
+    const VAULT_POST_ID = '';
+    const VAULT_POST_URL = VAULT_POST_ID
+      ? `https://x.com/${VAULT_OWNER_HANDLE}/status/${VAULT_POST_ID}`
+      : `https://x.com/${VAULT_OWNER_HANDLE}`;
+
+    const STORAGE_UNLOCKED_KEY = 'viwynx_vault_unlocked';
+    const STORAGE_STEPS_KEY = 'viwynx_vault_steps';
+    const STORAGE_OPENED_KEY = 'viwynx_vault_opened_intents';
+    const STORAGE_POST_URL_KEY = 'viwynx_vault_post_url';
+    const REQUIRED_STEPS = ['follow', 'engage', 'post_link'];
+
+    let activeTab = 'all';
+    let activeHardware = 'all';
+    let searchQuery = '';
+    const expandedPrompts = new Set();
+    let toastTimer = null;
+
+    function loadStringSet(key, allowed) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) {
+          return new Set(allowed ? parsed.filter((s) => allowed.includes(s)) : parsed);
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+      return new Set();
+    }
+
+    function saveStringSet(key, set) {
+      try {
+        localStorage.setItem(key, JSON.stringify([...set]));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function loadSavedPostUrl() {
+      try {
+        return localStorage.getItem(STORAGE_POST_URL_KEY) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function savePostUrl(url) {
+      try {
+        localStorage.setItem(STORAGE_POST_URL_KEY, url);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function parseXPostUrl(rawUrl) {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return null;
+      const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      try {
+        const parsed = new URL(normalized);
+        const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+        const isXHost = ['x.com', 'twitter.com', 'mobile.x.com', 'mobile.twitter.com'].includes(host);
+        if (!isXHost) return null;
+        const match = parsed.pathname.match(/^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)/);
+        if (!match) return null;
+        return {
+          handle: match[1].toLowerCase(),
+          statusId: match[2],
+          canonical: `https://x.com/${match[1].toLowerCase()}/status/${match[2]}`,
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function isOwnerVaultPostUrl(rawUrl) {
+      const info = parseXPostUrl(rawUrl);
+      if (!info) return false;
+      if (info.handle !== VAULT_OWNER_HANDLE.toLowerCase()) return false;
+      if (VAULT_POST_ID && info.statusId !== String(VAULT_POST_ID).trim()) return false;
+      return true;
+    }
+
+    function loadUnlockedState() {
+      try {
+        return localStorage.getItem(STORAGE_UNLOCKED_KEY) === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function saveUnlockedState(value) {
+      try {
+        localStorage.setItem(STORAGE_UNLOCKED_KEY, value ? 'true' : 'false');
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    let completedSteps = loadStringSet(STORAGE_STEPS_KEY, REQUIRED_STEPS);
+    let openedIntents = loadStringSet(STORAGE_OPENED_KEY, ['follow', 'like', 'repost']);
+    let savedPostUrl = loadSavedPostUrl();
+    let isUnlocked = loadUnlockedState();
+
+    // =========================================================================
+    // SOCIAL UNLOCK GATE
+    // =========================================================================
+    function setStepBadge(id, done, labelDone = 'Done', labelPending = 'Pending') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = done ? labelDone : labelPending;
+      el.className = done
+        ? 'rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300'
+        : 'rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400';
+    }
+
+    function syncGateUI() {
+      const gate = document.getElementById('unlock-gate');
+      const vaultContent = document.getElementById('vault-content');
+      const progressBar = document.getElementById('gate-progress-bar');
+      const progressLabel = document.getElementById('gate-progress-label');
+      const openBtn = document.getElementById('open-vault-btn');
+      const topDot = document.getElementById('topbar-status-dot');
+      const topText = document.getElementById('topbar-status-text');
+
+      const likeHref = VAULT_POST_ID
+        ? `https://x.com/intent/like?tweet_id=${encodeURIComponent(VAULT_POST_ID)}`
+        : VAULT_POST_URL;
+      const repostHref = VAULT_POST_ID
+        ? `https://x.com/intent/retweet?tweet_id=${encodeURIComponent(VAULT_POST_ID)}`
+        : VAULT_POST_URL;
+
+      const btnLike = document.getElementById('btn-open-like');
+      const btnRepost = document.getElementById('btn-open-repost');
+      if (btnLike) btnLike.href = likeHref;
+      if (btnRepost) btnRepost.href = repostHref;
+
+      const postInput = document.getElementById('post-url-input');
+      if (postInput && savedPostUrl && !postInput.value) {
+        postInput.value = savedPostUrl;
+      }
+
+      const totalSteps = REQUIRED_STEPS.length;
+      const doneCount = completedSteps.size;
+      progressLabel.textContent = `${doneCount} / ${totalSteps} completed`;
+      progressBar.style.width = `${(doneCount / totalSteps) * 100}%`;
+
+      // Step 1
+      const followDone = completedSteps.has('follow');
+      document.getElementById('step-card-follow')?.classList.toggle('is-done', followDone);
+      setStepBadge('badge-follow', followDone);
+      const confirmFollow = document.getElementById('btn-confirm-follow');
+      if (confirmFollow) {
+        confirmFollow.disabled = !openedIntents.has('follow') && !followDone;
+        confirmFollow.textContent = followDone ? 'followed ✓' : 'i followed, continue';
+      }
+
+      // Step 2
+      const engageDone = completedSteps.has('engage');
+      const engagedBoth = openedIntents.has('like') && openedIntents.has('repost');
+      document.getElementById('step-card-engage')?.classList.toggle('is-done', engageDone);
+      setStepBadge('badge-engage', engageDone);
+      const confirmEngage = document.getElementById('btn-confirm-engage');
+      if (confirmEngage) {
+        confirmEngage.disabled = !engagedBoth && !engageDone;
+        confirmEngage.textContent = engageDone ? 'liked & reposted ✓' : 'i liked & reposted, continue';
+      }
+
+      // Step 3
+      const postDone = completedSteps.has('post_link');
+      document.getElementById('step-card-post_link')?.classList.toggle('is-done', postDone);
+      setStepBadge('badge-post_link', postDone, 'Verified', 'Pending');
+
+      openBtn.disabled = doneCount < totalSteps;
+
+      if (isUnlocked) {
+        gate.classList.add('is-hidden');
+        vaultContent.classList.remove('is-locked');
+        document.body.classList.remove('overflow-hidden');
+        topDot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)] transition-colors duration-300';
+        topText.textContent = 'UNLOCKED';
+      } else {
+        gate.classList.remove('is-hidden');
+        vaultContent.classList.add('is-locked');
+        document.body.classList.add('overflow-hidden');
+        topDot.className = 'h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.65)] transition-colors duration-300';
+        topText.textContent = 'LOCKED';
+      }
+    }
+
+    function recordIntent(intentKey) {
+      openedIntents.add(intentKey);
+      saveStringSet(STORAGE_OPENED_KEY, openedIntents);
+      syncGateUI();
+    }
+
+    document.getElementById('btn-open-follow')?.addEventListener('click', () => recordIntent('follow'));
+    document.getElementById('btn-open-like')?.addEventListener('click', () => recordIntent('like'));
+    document.getElementById('btn-open-repost')?.addEventListener('click', () => recordIntent('repost'));
+
+    document.getElementById('btn-confirm-follow')?.addEventListener('click', () => {
+      if (!openedIntents.has('follow')) return;
+      completedSteps.add('follow');
+      saveStringSet(STORAGE_STEPS_KEY, completedSteps);
+      syncGateUI();
+      showToast('Step 1 confirmed');
+    });
+
+    document.getElementById('btn-confirm-engage')?.addEventListener('click', () => {
+      if (!(openedIntents.has('like') && openedIntents.has('repost'))) return;
+      completedSteps.add('engage');
+      saveStringSet(STORAGE_STEPS_KEY, completedSteps);
+      syncGateUI();
+      showToast('Step 2 confirmed');
+    });
+
+    function verifyPostUrlInput() {
+      const input = document.getElementById('post-url-input');
+      const errorEl = document.getElementById('post-verify-error');
+      const raw = input ? input.value.trim() : '';
+
+      if (!isOwnerVaultPostUrl(raw)) {
+        completedSteps.delete('post_link');
+        saveStringSet(STORAGE_STEPS_KEY, completedSteps);
+        if (errorEl) errorEl.classList.remove('hidden');
+        syncGateUI();
+        return;
+      }
+
+      const info = parseXPostUrl(raw);
+      savedPostUrl = info.canonical;
+      input.value = info.canonical;
+      savePostUrl(info.canonical);
+      if (errorEl) errorEl.classList.add('hidden');
+      completedSteps.add('post_link');
+      saveStringSet(STORAGE_STEPS_KEY, completedSteps);
+      syncGateUI();
+      showToast('Your @viwynx post link verified');
+    }
+
+    document.getElementById('verify-post-btn').addEventListener('click', verifyPostUrlInput);
+    document.getElementById('post-url-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyPostUrlInput();
+      }
+    });
+
+    document.getElementById('open-vault-btn').addEventListener('click', () => {
+      if (completedSteps.size < REQUIRED_STEPS.length) return;
+      isUnlocked = true;
+      saveUnlockedState(true);
+      syncGateUI();
+      showToast('Vault unlocked');
+      requestAnimationFrame(updateTabIndicator);
+    });
+
+    document.getElementById('lock-preview-btn').addEventListener('click', () => {
+      isUnlocked = false;
+      completedSteps.clear();
+      openedIntents.clear();
+      savedPostUrl = '';
+      const input = document.getElementById('post-url-input');
+      if (input) input.value = '';
+      const errorEl = document.getElementById('post-verify-error');
+      if (errorEl) errorEl.classList.add('hidden');
+      saveUnlockedState(false);
+      saveStringSet(STORAGE_STEPS_KEY, completedSteps);
+      saveStringSet(STORAGE_OPENED_KEY, openedIntents);
+      savePostUrl('');
+      syncGateUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = message;
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 1900);
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function copyText(text, btn, defaultLabel, isPrimary) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+
+      if (btn) {
+        const original = defaultLabel || btn.dataset.originalLabel || btn.textContent.trim();
+        btn.dataset.originalLabel = original;
+        btn.textContent = 'Copied ✓';
+        if (isPrimary) {
+          btn.classList.add('is-copied');
+        } else {
+          btn.classList.add('!border-emerald-500/40', '!text-emerald-300');
+        }
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('is-copied', '!border-emerald-500/40', '!text-emerald-300');
+        }, 1600);
+      }
+
+      showToast('Copied to clipboard');
+    }
+
+    function updateTabIndicator() {
+      const indicator = document.getElementById('tab-indicator');
+      const activeBtn = document.querySelector(`.tab-btn[data-tab="${activeTab}"]`);
+      if (!indicator || !activeBtn) return;
+      const trackRect = document.getElementById('tabs-track').getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      indicator.style.width = `${btnRect.width}px`;
+      indicator.style.transform = `translateX(${btnRect.left - trackRect.left - 4}px)`;
+    }
+
+    function getHwBadgeClass(hwKey) {
+      switch (hwKey) {
+        case '8GB':
+          return 'border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-300';
+        case '16GB':
+          return 'border-sky-500/20 bg-sky-500/[0.08] text-sky-300';
+        case '32GB':
+          return 'border-amber-500/20 bg-amber-500/[0.08] text-amber-300';
+        case '64GB+':
+          return 'border-zinc-500/30 bg-zinc-500/[0.12] text-zinc-200';
+        default:
+          return 'border-white/10 bg-white/5 text-zinc-300';
+      }
+    }
+
+    // =========================================================================
+    // RENDER
+    // =========================================================================
+    function render() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filteredPrompts = activeTab === 'models'
+        ? []
+        : PROMPTS.filter((p) => {
+            if (!q) return true;
+            return (
+              p.title.toLowerCase().includes(q) ||
+              p.description.toLowerCase().includes(q) ||
+              p.prompt.toLowerCase().includes(q) ||
+              p.note.toLowerCase().includes(q) ||
+              'system prompt'.includes(q)
+            );
+          });
+
+      const filteredModels = activeTab === 'prompts'
+        ? []
+        : MODELS.filter((m) => {
+            const matchHw = activeHardware === 'all' || m.hwKey === activeHardware;
+            if (!matchHw) return false;
+            if (!q) return true;
+            return (
+              m.title.toLowerCase().includes(q) ||
+              m.description.toLowerCase().includes(q) ||
+              m.hwLabel.toLowerCase().includes(q) ||
+              m.hwKey.toLowerCase().includes(q) ||
+              m.params.toLowerCase().includes(q) ||
+              m.quant.toLowerCase().includes(q) ||
+              m.command.toLowerCase().includes(q)
+            );
+          });
+
+      const totalVisible = filteredPrompts.length + filteredModels.length;
+      document.getElementById('item-counter').textContent = `${totalVisible} / 24 items`;
+      document.getElementById('prompts-count-badge').textContent = filteredPrompts.length;
+      document.getElementById('models-count-badge').textContent = filteredModels.length;
+
+      document.getElementById('hardware-filters').classList.toggle('hidden', activeTab === 'prompts');
+      document.getElementById('prompts-section').classList.toggle('hidden', filteredPrompts.length === 0);
+      document.getElementById('models-section').classList.toggle('hidden', filteredModels.length === 0);
+      document.getElementById('empty-state').classList.toggle('hidden', totalVisible > 0);
+
+      // Render Frontier Prompt Cards
+      document.getElementById('prompts-grid').innerHTML = filteredPrompts.map((p, idx) => {
+        const isExpanded = expandedPrompts.has(p.id);
+        return `
+          <article class="dark-shadow-card card-enter flex flex-col rounded-3xl p-5 sm:p-6" style="animation-delay:${Math.min(idx * 35, 210)}ms">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-medium text-zinc-500">#${escapeHtml(p.id)}</span>
+              <span class="rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-300">
+                system prompt
+              </span>
+            </div>
+
+            <h3 class="mt-3.5 text-lg font-semibold tracking-tight text-white">${escapeHtml(p.title)}</h3>
+            ${p.note ? `<p class="mt-1.5 inline-flex w-fit items-center rounded-md border border-amber-500/20 bg-amber-500/[0.08] px-2.5 py-0.5 font-mono text-[11px] text-amber-300">${escapeHtml(p.note)}</p>` : ''}
+            <p class="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-[13px]">${escapeHtml(p.description)}</p>
+
+            <div class="well-inset mt-4 flex-1 rounded-2xl p-4">
+              <div id="prompt-wrap-${escapeHtml(p.id)}" class="prompt-collapse-wrapper ${isExpanded ? 'is-expanded' : ''}">
+                <div class="prompt-collapse-inner">
+                  <pre class="whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed text-zinc-300">${escapeHtml(p.prompt)}</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                data-toggle-prompt="${escapeHtml(p.id)}"
+                class="toggle-prompt-btn dark-shadow-control rounded-xl px-3 py-2.5 font-mono text-xs font-medium text-zinc-300"
+              >
+                ${isExpanded ? 'Show less' : 'Show more'}
+              </button>
+              <button
+                type="button"
+                data-copy-prompt="${escapeHtml(p.id)}"
+                class="copy-prompt-btn btn-primary-apple rounded-xl px-3 py-2.5 font-mono text-xs font-semibold"
+              >
+                Copy prompt
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Render Open-Weights Model Cards
+      document.getElementById('models-grid').innerHTML = filteredModels.map((m, idx) => `
+        <article class="dark-shadow-card card-enter flex flex-col rounded-3xl p-5" style="animation-delay:${Math.min(idx * 22, 260)}ms">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-medium text-zinc-500">#${escapeHtml(m.id)}</span>
+            <span class="rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${getHwBadgeClass(m.hwKey)}">
+              ${escapeHtml(m.hwLabel)}
+            </span>
+          </div>
+
+          <h3 class="mt-3.5 text-[15px] font-semibold leading-snug tracking-tight text-white">${escapeHtml(m.title)}</h3>
+          <p class="mt-2 flex-1 text-xs leading-relaxed text-zinc-400">${escapeHtml(m.description)}</p>
+
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="well-inset rounded-md px-2 py-1 font-mono text-[10px] text-zinc-300">${escapeHtml(m.params)}</span>
+            <span class="well-inset rounded-md px-2 py-1 font-mono text-[10px] text-zinc-400">${escapeHtml(m.downloads)}</span>
+            <span class="well-inset rounded-md px-2 py-1 font-mono text-[10px] text-zinc-300">${escapeHtml(m.quant)}</span>
+          </div>
+
+          <div class="well-inset mt-4 flex items-center justify-between gap-2 rounded-xl px-3 py-2">
+            <code class="truncate font-mono text-[11px] text-zinc-300" title="${escapeHtml(m.command)}">${escapeHtml(m.command)}</code>
+            <button
+              type="button"
+              data-copy="${escapeHtml(m.command)}"
+              class="copy-btn dark-shadow-control shrink-0 rounded-lg px-2.5 py-1 font-mono text-[10px] font-medium text-zinc-200"
+            >
+              Copy
+            </button>
+          </div>
+
+          <div class="well-inset mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2">
+            <span class="truncate font-mono text-[11px] text-zinc-500" title="${escapeHtml(m.shortUrl)}">${escapeHtml(m.shortUrl)}</span>
+            <a
+              href="${escapeHtml(m.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dark-shadow-control shrink-0 rounded-lg px-2.5 py-1 font-mono text-[10px] font-medium text-zinc-300 hover:text-white"
+            >
+              Open ↗
+            </a>
+          </div>
+        </article>
+      `).join('');
+
+      updateTabIndicator();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    function safeRun(fn) {
+      try {
+        fn();
+      } catch (err) {
+        console.error('Vault error:', err);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('.copy-btn');
+      if (copyBtn) {
+        copyText(copyBtn.dataset.copy, copyBtn, 'Copy', false);
+        return;
+      }
+
+      const copyPromptBtn = e.target.closest('.copy-prompt-btn');
+      if (copyPromptBtn) {
+        const promptObj = PROMPTS.find((p) => p.id === copyPromptBtn.dataset.copyPrompt);
+        if (promptObj) {
+          copyText(promptObj.prompt, copyPromptBtn, 'Copy prompt', true);
+        }
+        return;
+      }
+
+      // Smooth in-place expand/collapse (no jarring full re-render)
+      const toggleBtn = e.target.closest('.toggle-prompt-btn');
+      if (toggleBtn) {
+        const id = toggleBtn.dataset.togglePrompt;
+        const wrap = document.getElementById(`prompt-wrap-${id}`);
+        if (expandedPrompts.has(id)) {
+          expandedPrompts.delete(id);
+          if (wrap) wrap.classList.remove('is-expanded');
+          toggleBtn.textContent = 'Show more';
+        } else {
+          expandedPrompts.add(id);
+          if (wrap) wrap.classList.add('is-expanded');
+          toggleBtn.textContent = 'Show less';
+        }
+        return;
+      }
+
+      const tabBtn = e.target.closest('.tab-btn');
+      if (tabBtn) {
+        activeTab = tabBtn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isActive = btn.dataset.tab === activeTab;
+          btn.classList.toggle('text-white', isActive);
+          btn.classList.toggle('font-semibold', isActive);
+          btn.classList.toggle('text-zinc-400', !isActive);
+          btn.classList.toggle('font-medium', !isActive);
+        });
+        render();
+        return;
+      }
+
+      const hwBtn = e.target.closest('.hw-btn');
+      if (hwBtn) {
+        activeHardware = hwBtn.dataset.hw;
+        document.querySelectorAll('.hw-btn').forEach((btn) => {
+          const isActive = btn.dataset.hw === activeHardware;
+          btn.className = isActive
+            ? 'hw-btn rounded-lg border border-white/80 bg-[#f5f5f7] px-3 py-1 font-mono text-[11px] font-semibold text-[#0a0a0a] transition duration-200'
+            : 'hw-btn dark-shadow-control rounded-lg px-3 py-1 font-mono text-[11px] font-medium text-zinc-400';
+        });
+        render();
+        return;
+      }
+    });
+
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+    if (searchInput && clearSearchBtn) {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !searchQuery);
+        render();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        render();
+        searchInput.focus();
+      });
+    }
+
+    document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
+      activeTab = 'all';
+      activeHardware = 'all';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === 'all';
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+        btn.classList.toggle('text-zinc-400', !isActive);
+        btn.classList.toggle('font-medium', !isActive);
+      });
+      document.querySelectorAll('.hw-btn').forEach((btn) => {
+        const isActive = btn.dataset.hw === 'all';
+        btn.className = isActive
+          ? 'hw-btn rounded-lg border border-white/80 bg-[#f5f5f7] px-3 py-1 font-mono text-[11px] font-semibold text-[#0a0a0a] transition duration-200'
+          : 'hw-btn dark-shadow-control rounded-lg px-3 py-1 font-mono text-[11px] font-medium text-zinc-400';
+      });
+      render();
+    });
+
+    window.addEventListener('resize', updateTabIndicator);
+
+    // Initial render
+    safeRun(() => {
+      syncGateUI();
+      render();
+      requestAnimationFrame(updateTabIndicator);
+    });
+  </script>
+</body>
+</html>
