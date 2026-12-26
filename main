@@ -1022,20 +1022,40 @@ Think carefully, then write like a sharp colleague.
 
     function loadStringSet(key, allowed) {
       try {
-        const raw = localStorage.getItem(key);
+        const raw = window.localStorage ? window.localStorage.getItem(key) : null;
         const parsed = raw ? JSON.parse(raw) : [];
         if (Array.isArray(parsed)) {
           return new Set(allowed ? parsed.filter((s) => allowed.includes(s)) : parsed);
         }
       } catch (e) {
-        // Ignore storage errors
+        // Ignore storage errors (e.g. sandboxed iframe / privacy mode)
       }
       return new Set();
     }
 
     function saveStringSet(key, set) {
       try {
-        localStorage.setItem(key, JSON.stringify([...set]));
+        if (window.localStorage) {
+          window.localStorage.setItem(key, JSON.stringify([...set]));
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function loadSavedPostUrl() {
+      try {
+        return window.localStorage ? (window.localStorage.getItem(STORAGE_POST_URL_KEY) || '') : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function savePostUrl(url) {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(STORAGE_POST_URL_KEY, url);
+        }
       } catch (e) {
         // Ignore storage errors
       }
@@ -1088,7 +1108,7 @@ Think carefully, then write like a sharp colleague.
 
     function loadUnlockedState() {
       try {
-        return localStorage.getItem(STORAGE_UNLOCKED_KEY) === 'true';
+        return window.localStorage ? window.localStorage.getItem(STORAGE_UNLOCKED_KEY) === 'true' : false;
       } catch (e) {
         return false;
       }
@@ -1096,7 +1116,9 @@ Think carefully, then write like a sharp colleague.
 
     function saveUnlockedState(value) {
       try {
-        localStorage.setItem(STORAGE_UNLOCKED_KEY, value ? 'true' : 'false');
+        if (window.localStorage) {
+          window.localStorage.setItem(STORAGE_UNLOCKED_KEY, value ? 'true' : 'false');
+        }
       } catch (e) {
         // Ignore storage errors
       }
